@@ -436,13 +436,14 @@ h2 > svg {
   position: relative;
 }
 .tabs {
-  gap: clamp(16px, 2.25vw, 36px);
+  gap: clamp(14px, 1.7vw, 28px);
   padding: 0 22px;
   border-bottom: 1px solid var(--line);
   overflow: auto;
   flex: none;
 }
 .tabs button:not(.icon) {
+  flex: none;
   height: 58px;
   border: 0;
   border-bottom: 3px solid transparent;
@@ -465,6 +466,42 @@ h2 > svg {
 .tools {
   padding: 14px 20px;
   flex: none;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.tools .copySummary {
+  height: 34px;
+  font-size: 13px;
+  padding: 0 10px;
+  color: #067c5d;
+}
+.filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.issueFilters {
+  flex: none;
+  max-height: 105px;
+  overflow: auto;
+  padding: 4px 20px 9px;
+  margin-top: -5px;
+}
+.filters button {
+  height: 27px;
+  border-radius: 16px;
+  padding: 0 10px;
+  font-size: 12px;
+  gap: 6px;
+}
+.filters button[aria-pressed='true'] {
+  color: #006f53;
+  background: var(--wash);
+  border-color: #8ccdb6;
+}
+.filters b {
+  font-variant-numeric: tabular-nums;
 }
 .tools label {
   gap: 7px;
@@ -542,6 +579,51 @@ th:first-child {
 tbody tr:hover td {
   background: #eff9f7;
 }
+.comparison th,
+.comparison td {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 170px;
+}
+.comparison th:first-child {
+  text-align: left;
+  color: #536379;
+  min-width: 106px;
+  width: 18%;
+}
+.comparison tbody th {
+  top: auto;
+  z-index: 1;
+  border-top: 0;
+}
+.comparison thead th:first-child {
+  z-index: 3;
+}
+.comparison small {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+}
+.comparison thead span {
+  display: inline-block;
+  padding: 1px 6px;
+  margin-right: 7px;
+  border-radius: 5px;
+  background: #dff6ed;
+  color: #036047;
+  font-size: 12px;
+}
+.comparison .dropped {
+  background: #ffedf1;
+  color: #a72a41;
+}
+.comparison .different > * {
+  background: #fff5dc;
+  color: #804706;
+}
+.comparison .different th {
+  box-shadow: inset 3px 0 #eaa337;
+}
 .placeholder table {
   height: 100%;
   min-width: 675px;
@@ -602,6 +684,7 @@ tbody tr:hover td {
   border-top: 1px solid var(--line);
   gap: 12px;
   flex: none;
+  white-space: nowrap;
 }
 .pages select,
 .pages button {
@@ -979,6 +1062,12 @@ dialog::backdrop {
   }
   .tools input[type='search'] {
     width: 130px;
+  }
+  .issueFilters {
+    padding-inline: 10px;
+  }
+  .tools:has(.copySummary) small.right {
+    display: none;
   }
   .mapping {
     padding: 8px;

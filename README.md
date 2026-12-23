@@ -18,8 +18,8 @@
 
 1. 打开「列映射」，将杭州的「联系电话」映射到「手机号」，保留或排除「备注」。
 2. 点击「去重主键」，将策略改为「保留首条」。汇总行数应变为 8。
-3. 在「异常明细」搜索「无效日期」，找到深圳工作表第 3 行。切换到「来源统计」核对各表的读取与保留行数。
-4. 导出 XLSX，检查「汇总数据」「异常与跳过明细」「来源文件统计」。导入自己的文件会替换示例和示例设置。
+3. 在「异常明细」点击顶部异常类型胶囊筛选（或搜索「无效日期」）定位深圳工作表第 3 行；切换到「重复组对比」并排查看冲突列，用「仅看差异」筛出数值不一致的组；点击「复制汇总」复制无敏感行值的 Markdown 审计摘要（剪贴板不可用时自动下载 `.md`）。
+4. 切换到「来源统计」核对各表的读取与保留行数，再导出 XLSX，检查「汇总数据」「异常与跳过明细」「来源文件统计」。导入自己的文件会替换示例和示例设置。
 
 ### 日常使用
 
@@ -66,8 +66,8 @@ Combine department submissions into a workbook that traces each row to its origi
 
 1. In **Mapping**, map Hangzhou’s `联系电话` to `手机号`. Keep or exclude `备注`.
 2. Open **Key columns** and choose **Keep first**. Eight records remain.
-3. Search **Issues** for “Invalid date” to locate row 3 in the Shenzhen workbook. Check the input and kept counts under **Sources**.
-4. Export the audit workbook and open **Merged**, **Issues** and **Sources**. Importing your files replaces the demo and its settings.
+3. In **Issues**, click the issue-type filter pills (or search for “Invalid date”) to locate row 3 in the Shenzhen workbook. Open **Duplicate groups** to compare colliding keys side-by-side with **Values differ only**, and use **Copy summary** for a cell-value-free Markdown audit summary (falls back to `.md` download).
+4. Check the input and kept counts under **Sources**, then export the audit workbook and open **Merged**, **Issues** and **Sources**. Importing your files replaces the demo and its settings.
 
 ### Working with submissions
 

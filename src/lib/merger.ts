@@ -395,8 +395,11 @@ export function merge(books: Book[], input: Partial<Options> = {}) {
     }
   }
   let duplicates = 0
+  // Keep only collisions, including rows that won't appear in the merged export.
+  const collisions: RecordRow[][] = []
   for (const group of groups.values()) {
     if (group.length < 2) continue
+    collisions.push(group)
     duplicates += group.length - 1
     const winner = opts.strategy === 'first' ? group[0] : group.at(-1)
     for (const r of group) {
@@ -424,7 +427,10 @@ export function merge(books: Book[], input: Partial<Options> = {}) {
     if (opts.provenance) cells.push(r.source.file, r.source.sheet, r.row)
     return cells
   }
-  return { columns, baseline, rows, headers, values, issues, sources, duplicates }
+  return {
+    columns, baseline, rows, headers, values, issues, sources, duplicates,
+    collisions, keys, strategy: opts.strategy,
+  }
 }
 
 function uniqueLabel(x: string, names: string[]) {
