@@ -1,7 +1,8 @@
 import { present, type Book, type Sheet, type Line, type Value } from './workbook'
+import { cleanValidations, numeric, validationMessages, validator, type Validation } from './validation'
 
 export type Rule = { from: string; occurrence: number; to: string | null }
-export type Preset = { columns: string[]; rules: Rule[] }
+export type Preset = { columns: string[]; rules: Rule[]; validations?: Validation[] }
 export interface Options {
   all: boolean
   trim: boolean
@@ -55,14 +56,23 @@ export function loadPreset(json: string): Preset {
     )
   )
     throw new Error('Invalid preset')
+  const validations = cleanValidations(p.validations)
   return {
     columns: p.columns,
     rules: p.rules.map(({ from, occurrence, to }: Rule) => ({ from, occurrence, to })),
+    ...(validations.length && { validations }),
   }
 }
 
+export function savePreset(columns: string[], preset: Preset) {
+  const validations = cleanValidations(preset.validations)
+  const rules = preset.rules
+    .filter((r) => !r.to || columns.includes(r.to))
+    .map(({ from, occurrence, to }) => ({ from, occurrence, to }))
+  return JSON.stringify({ columns, rules, ...(validations.length && { validations }) }, null, 2)
+}
+
 const datePattern = /^(\d{4})([-/.])(\d{1,2})\2(\d{1,2})(?:T\d\d:\d\d:\d\d\.\d{3}Z)?$/
-const numeric = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i
 const footer = /^(合计|总计|小计|total|subtotal|grand total)\s*[:：]?$/i
 
 function headerScore({ cells, row }: Line, known: Set<string>) {
@@ -109,6 +119,7 @@ function expand(sheet: Sheet, header: number, options: Options) {
 }
 
 export const messages = {
+  ...validationMessages,
   failed: ['文件读取失败', 'Unreadable file'],
   empty: ['空表', 'Empty sheet'],
   noData: ['仅有表头', 'Header only'],
@@ -171,8 +182,13 @@ function inspect(
   columns: string[],
   rows: RecordRow[],
   flag: (r: RecordRow, code: Code, col: string) => void,
+  validations: Validation[] = [],
 ) {
+  const rules = new Map(validations.map((rule) => [rule.column, rule]))
   columns.forEach((name, i) => {
+    const rule = rules.get(name)
+    const validate = rule && validator(rule)
+    const hasRange = rule?.min !== undefined || rule?.max !== undefined
     let count = 0,
       numbers = 0,
       dates = 0
@@ -196,6 +212,7 @@ function inspect(
       !id && (/金额|数量|单价|工资|\b(amount|quantity|price)\b/i.test(name) || numbers > count / 2)
     for (const r of rows) {
       const raw = r.cells[i]
+      validate?.(raw, (code) => flag(r, code, name))
       if (!present(raw)) continue
       const v = String(raw).trim()
       if (typeof raw === 'number' && Number.isInteger(raw) && Math.abs(raw) >= 1e15)
@@ -213,7 +230,7 @@ function inspect(
         )
           flag(r, 'date', name)
         else if (m[2] + m[3].length + m[4].length !== common) flag(r, 'format', name)
-      } else if (number && !numeric.test(v)) flag(r, 'number', name)
+      } else if (!hasRange && number && !numeric.test(v)) flag(r, 'number', name)
     }
   })
 }
@@ -360,7 +377,7 @@ export function merge(books: Book[], input: Partial<Options> = {}) {
     }
   }
 
-  inspect(columns, records, flag)
+  inspect(columns, records, flag, opts.preset.validations)
   const keys = opts.keys.filter((k) => columns.includes(k))
   const groups = new Map<string, RecordRow[]>()
   if (keys.length && keys.length === opts.keys.length) {

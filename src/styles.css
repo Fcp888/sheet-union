@@ -202,6 +202,13 @@ small {
 .actions button {
   height: 40px;
 }
+.validate b {
+  background: var(--wash);
+  color: var(--green);
+  border-radius: 10px;
+  padding: 0 6px;
+  font-size: 12px;
+}
 .actions .primary:disabled {
   opacity: 0.64;
 }
@@ -756,6 +763,49 @@ dialog::backdrop {
 .choices input {
   accent-color: var(--green);
 }
+.validation label {
+  font-weight: 500;
+  min-width: 0;
+}
+.validation input,
+.validation select {
+  width: 100%;
+  font-weight: 400;
+}
+.validation .switch {
+  width: 34px;
+}
+.validation .required,
+.ruleSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.validation .required {
+  background: #f5f8fa;
+  padding: 10px 13px;
+  border-radius: 8px;
+}
+.bounds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.bounds label {
+  margin: 0;
+}
+.pattern {
+  font-family: Consolas, monospace;
+}
+.ruleSummary {
+  margin-top: 14px;
+}
+.ruleSummary button {
+  font-size: 13px;
+  height: 32px;
+  padding: 0 8px;
+}
 @media (min-height: 930px) and (min-width: 1000px) {
   .workspace {
     min-height: calc(100vh - 256px);
@@ -860,8 +910,23 @@ dialog::backdrop {
     width: 100%;
     justify-content: space-between;
   }
-  .dropdown:first-child .menu {
-    left: 0;
+  .actions {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .actions > button,
+  .dropdown > button {
+    font-size: 13px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .preset > svg:first-child,
+  .dropdown > .primary > svg:first-child {
+    display: none;
+  }
+  .dropdown:has(.preset) .menu {
+    left: 50%;
+    transform: translateX(-50%);
     right: auto;
   }
   aside {

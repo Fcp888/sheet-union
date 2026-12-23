@@ -43,10 +43,27 @@ try {
   const preset = await download('Presets', 'Save preset · JSON')
   assert.deepEqual(Object.keys(JSON.parse(preset)), ['columns', 'rules'])
   assert(!preset.toString().includes('00101'))
+  await click('Validation')
+  await page.getByLabel('Regex pattern').fill('[')
+  await expect(page.getByRole('alert')).toContainText('Invalid regex')
+  await expect(page.getByRole('button', { name: 'Apply changes' })).toBeDisabled()
+  await page.getByLabel('Regex pattern').fill('^00[1-3]\\d{2}$')
+  await page.getByLabel('Output column').selectOption('报销金额')
+  await page.getByLabel('Required', { exact: true }).check()
+  await page.getByLabel('Minimum').fill('0')
+  await page.getByLabel('Maximum').fill('1500')
+  if (process.env.VALIDATION_SCREENSHOT === '1') {
+    await page.screenshot({ path: 'docs/validation.png' })
+  }
+  await click('Apply changes')
+  await expect(page.locator('tr.warn[title*="Outside numeric range"]')).toHaveCount(2)
+  await page.getByRole('button', { name: /^Issues/ }).click()
+  await expect(page.locator('.scroll')).toContainText('Regex mismatch')
   const data = await download('Export', 'Audit workbook · XLSX')
   const wb = XLSX.read(data)
   assert.deepEqual(wb.SheetNames, ['Merged', 'Issues', 'Sources'])
   assert.equal(wb.Sheets.Merged.A2.v, '00101')
+  assert(XLSX.utils.sheet_to_csv(wb.Sheets.Issues).includes('Outside numeric range'))
   const csv = await download('Export', 'Merged rows · CSV')
   assert.deepEqual([...csv.slice(0, 3)], [239, 187, 191])
   await page.locator('input[accept*=".xlsx"]').setInputFiles({
@@ -57,13 +74,18 @@ try {
   await expect(page.locator('.file')).toHaveCount(1)
   await expect(page.locator('.scroll tbody')).toContainText('009')
   await page.setViewportSize({ width: 390, height: 844 })
+  await click('Validation')
+  await expect(page.getByLabel('Regex pattern')).toHaveValue('')
+  await page.getByLabel('Allowed values').fill('a, b')
+  assert(await page.locator('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth))
+  await click('Apply changes')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.reload()
   await expect(page.locator('.file')).toHaveCount(0)
   assert(await page.evaluate(() => !localStorage.length && !sessionStorage.length))
   assert.deepEqual(errors, [])
   console.log(
-    'Chromium smoke passed: demo, mapping, deduplication, 3 downloads, local import, narrow viewport and reset.',
+    'Chromium smoke passed: demo, mapping, validation, deduplication, 3 downloads, local import, narrow viewport and reset.',
   )
 } finally {
   await browser?.close()

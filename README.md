@@ -2,6 +2,10 @@
 
 # Sheet Union · 多表汇总校验台
 
+[![CI](https://github.com/Fcp888/sheet-union/actions/workflows/deploy-pages.yml/badge.svg?branch=main)](https://github.com/Fcp888/sheet-union/actions/workflows/deploy-pages.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-008462)](https://fcp888.github.io/sheet-union/)
+[![License MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 [在线体验 / Live Demo](https://fcp888.github.io/sheet-union/) · [中文](#中文) · [English](#english) · [Development / 本地开发](#development--本地开发) · [MIT](./LICENSE)
 
 ![Sheet Union demo merging 5 dirty Excel workbooks](docs/demo.png)
@@ -22,8 +26,14 @@
 - 拖入文件或文件夹，也可以多选文件。支持 `.xlsx`、`.xls`、UTF-8 `.csv`（逗号）和 `.tsv`（制表符）。文件夹功能取决于浏览器支持。
 - 默认选择每个文件的首个非空工作表。首个有效表头确定必需列。点击文件名可修改工作表、手填从 1 开始的表头行，或将文件移到首位。顺序会影响去重结果。
 - 默认处理所有选定表，缺列也保留。打开「合并所有匹配的工作表」后，扫描每本工作簿，除建立基准的表外，匹配基准列少于一半的表会跳过。需要先映射别名时可先关掉此选项。
-- 「映射预设」保存基准列及按原表头、同名列出现次序指定的规则。加载预设会覆盖映射并清空去重主键。相同名称和次序的规则跨文件生效。预设不包含源文件名、数据行或主键值。**保存前请核对表头**，误选数据行作为表头可能导致个人信息进入预设。
+- 「映射预设」保存基准列、按原表头和同名列出现次序指定的映射，以及可选的列校验规则。加载时替换映射和校验并清空去重主键。兼容旧版 JSON。预设不提取文件名、数据行或主键值。**分享前请检查表头和手填规则中是否有个人信息。**
 - 搜索、分页仅作用于预览。导出包含全部处理结果。切换语言会改变工作簿表名和审计用语，原始数据保持原文。
+
+### 列校验规则
+
+点击「列校验」，按映射后的列名设置规则，再点「应用更改」。例如，将「报销金额」设为必填，最小值填 `0`、最大值填 `1500`（含边界）。允许值用英文逗号分隔，区分大小写。非必填列的空值跳过校验。违规行高亮显示，原始位置写入「异常明细」及 XLSX 异常表，校验不会删除或改写数据。
+
+正则表达式直接输入模式，如 `^\d{5}$`，不加斜杠。支持字符类、单字符量词、分组和分支，不支持重复分组、环视、反向引用或单词边界。模式上限 256，超过 1024 的单元格会标记为未校验（按 UTF-16 代码单元计）。
 
 ### 异常处理矩阵
 
@@ -64,8 +74,14 @@ Combine department submissions into a workbook that traces each row to its origi
 - Drop files or folders, or use the pickers. Supported inputs are `.xlsx`, `.xls`, UTF-8 comma-separated `.csv` and tab-separated `.tsv`. Folder support varies by browser.
 - The first nonempty sheet per workbook is selected. The first usable header defines the required columns. Click a file to change sheets, override a one-based header row or move that file first. Order affects duplicate winners.
 - Selected sheets are included even if columns are missing. **Merge all matching sheets** scans every workbook and skips sheets below 50% coverage of required columns, except the sheet establishing the baseline. Turn it off to map variants first.
-- Presets retain baseline columns and mapping rules keyed by literal header and occurrence within the normalized name. Rules apply across files. Loading replaces mappings and clears key selection. JSON excludes file names, data records and key values. **Review headers before saving** because an incorrectly selected header can itself contain personal data.
+- Presets retain baseline columns, mappings by literal header and occurrence, and optional column validations. Loading replaces mappings and validations and clears key selection. Older JSON presets still work. The app copies no filenames, records or key values into presets. **Check headers and hand-entered rules for personal information before sharing.**
 - Search and pagination affect the preview only. Export includes the entire result. Switching languages translates audit labels and sheet names while leaving source content unchanged.
+
+### Column validation rules
+
+Open **Validation**, select a mapped output column and choose **Apply changes** after editing your columns. Try making `报销金额` **Required** with an inclusive range of `0` to `1500`. Either bound can be left blank. **Allowed values** takes a comma-separated, case-sensitive list. Optional blanks skip all checks. Violations highlight rows and appear with source coordinates in **Issues** and the XLSX Issues sheet. Validation leaves data intact.
+
+Enter a regex without slashes, such as `^\d{5}$` for five digits. The bounded matcher supports character classes, single-character quantifiers, groups and alternatives. It rejects repeated groups, lookaround, backreferences and word boundaries. Patterns are limited to 256 UTF-16 code units. Cells over 1,024 units get a “regex skipped” issue.
 
 ### Dirty-data matrix
 

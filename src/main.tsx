@@ -22,10 +22,13 @@ import {
   RotateCcw,
   Save,
   FolderInput,
-  Check,
+  ListChecks,
   CircleHelp,
 } from 'lucide-react'
-import { defaults, loadPreset, merge, type Options, type Result } from './lib/merger'
+import { defaults, loadPreset, savePreset, merge, type Options, type Result } from './lib/merger'
+import { ValidationError } from './lib/pattern'
+import { Dialog } from './Dialog'
+import { ValidationDialog } from './ValidationDialog'
 import { demoBooks, type Book } from './lib/workbook'
 import { dropped, fileList, parseFiles, type LocalFile } from './lib/files'
 import { csv, workbook, download } from './lib/export'
@@ -34,49 +37,6 @@ import './styles.css'
 
 export type T = (zh: string, en: string) => string
 type Patch = (opts: Partial<Options>) => void
-
-function Dialog({
-  title,
-  close,
-  children,
-  t,
-  apply,
-}: {
-  title: string
-  close: () => void
-  children: ReactNode
-  t: T
-  apply?: () => void
-}) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    dialog.current?.showModal()
-  }, [])
-  return (
-    <dialog
-      ref={dialog}
-      aria-label={title}
-      onCancel={close}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close()
-      }}
-    >
-      <div className="dialogBody">
-        <h2>
-          {title}
-          <button className="icon right" aria-label={t('关闭', 'Close')} onClick={close}>
-            <X />
-          </button>
-        </h2>
-        {children}
-        <button className="primary done" onClick={apply ?? close}>
-          <Check />
-          {apply ? t('应用更改', 'Apply changes') : t('完成', 'Done')}
-        </button>
-      </div>
-    </dialog>
-  )
-}
 
 function Rules({
   options,
@@ -218,8 +178,8 @@ function App() {
       patch({ preset: rules, keys: [] })
       notice('')
       setTab(1)
-    } catch {
-      notice(t('无效的预设文件', 'Invalid preset file'))
+    } catch (e) {
+      notice(e instanceof ValidationError ? t(e.zh, e.message) : t('无效的预设文件', 'Invalid preset file'))
     }
   }
   function save(format: string) {
@@ -235,16 +195,7 @@ function App() {
       if (format === 'json')
         download(
           'sheet-union.json',
-          JSON.stringify(
-            {
-              columns: result.baseline,
-              rules: options.preset.rules
-                .filter((r) => !r.to || result.baseline.includes(r.to))
-                .map(({ from, occurrence, to }) => ({ from, occurrence, to })),
-            },
-            null,
-            2,
-          ),
+          savePreset(result.baseline, options.preset),
           'application/json',
         )
     } catch {
@@ -335,6 +286,15 @@ function App() {
             </p>
           </div>
           <div className="actions">
+            <button
+              className="validate"
+              disabled={!!busy || (!result.columns.length && !options.preset.validations?.length)}
+              onClick={() => show('validation')}
+            >
+              <ListChecks />
+              {t('列校验', 'Validation')}
+              {!!options.preset.validations?.length && <b>{options.preset.validations.length}</b>}
+            </button>
             {dropdown(
               'preset',
               <>
@@ -352,7 +312,7 @@ function App() {
                 </button>
                 <button onClick={() => patch({ preset: defaults.preset })}>
                   <RotateCcw />
-                  {t('清除映射', 'Reset mapping')}
+                  {t('清除映射与校验', 'Reset mapping & validation')}
                 </button>
               </>,
             )}
@@ -628,6 +588,19 @@ function App() {
           )}
         </Dialog>
       )}
+      {modal === 'validation' && (
+        <ValidationDialog
+          t={t}
+          columns={result.columns}
+          initial={options.preset.validations ?? []}
+          close={() => show('')}
+          apply={(validations) => {
+            patch({ preset: { ...options.preset, validations } })
+            notice('')
+            show('')
+          }}
+        />
+      )}
       {modal === 'keys' && (
         <Dialog t={t} title={t('去重主键', 'Key columns')} close={() => show('')}>
           <p>
@@ -677,15 +650,15 @@ function App() {
           <h3>2　{t('对齐与校验', 'Review rules')}</h3>
           <p>
             {t(
-              '列映射对所有同名同序列生效。设置去重主键后检查异常与跳过明细。重复记录数不含每组首条。',
-              'Mappings apply to the same header and occurrence across files. Select keys, then review issues. Duplicate count excludes the first row per group.',
+              '列映射对所有同名同序列生效。在「列校验」中按汇总列设置必填、范围、允许值或正则表达式。选择去重主键后检查异常明细。',
+              'Mappings apply to the same header and occurrence across files. Open Validation to set required fields, ranges, allowed values or patterns. Select keys, then review Issues.',
             )}
           </p>
           <h3>3　{t('导出结果', 'Export')}</h3>
           <p>
             {t(
-              '推荐 XLSX，包含汇总数据、异常与来源统计。CSV 无类型信息，Excel 可能去掉前导零。预设仅保存表头与映射，请先核对表头。',
-              'XLSX includes rows, issues and sources. Excel may strip zeros from CSV. Check headers before saving them as a mapping preset.',
+              '推荐 XLSX，包含汇总数据、异常与来源统计。CSV 无类型信息，Excel 可能去掉前导零。保存预设前请核对表头、映射与校验规则。',
+              'XLSX includes rows, issues and sources. Excel may strip zeros from CSV. Review headers, mappings and validation rules before saving a preset.',
             )}
           </p>
           <p>
