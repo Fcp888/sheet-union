@@ -1,0 +1,248 @@
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+nav {
+  height: 68px;
+  gap: 24px;
+}
+.brand {
+  gap: 10px;
+  color: #142336;
+  font-weight: 720;
+  font-size: 21px;
+  letter-spacing: -0.7px;
+}
+.brand img {
+  width: 35px;
+  height: 35px;
+}
+.shield {
+  gap: 6px;
+  font-size: 13px;
+  color: #04785b;
+  background: var(--wash);
+  padding: 6px 12px;
+  border-radius: 24px;
+}
+.guide {
+  border: none;
+  padding: 0;
+  font-size: 13px;
+}
+.language {
+  display: flex;
+  background: #f2f5f8;
+  padding: 3px;
+  border: 1px solid #e9eef2;
+  border-radius: 8px;
+}
+.language button {
+  border: none;
+  background: none;
+  padding: 0 11px;
+  height: 26px;
+  border-radius: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.language [aria-pressed='true'] {
+  color: #067c5d;
+  background: white;
+  box-shadow: 0 1px 4px #2233441a;
+  font-weight: 600;
+}
+.intro {
+  justify-content: space-between;
+  padding: 24px 0 16px;
+  gap: 16px;
+}
+.actions,
+.pick {
+  gap: 10px;
+}
+.actions button {
+  height: 40px;
+}
+.validate b {
+  background: var(--wash);
+  color: var(--green);
+  border-radius: 10px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+.actions .primary:disabled {
+  opacity: 0.64;
+}
+.dropdown {
+  position: relative;
+}
+.dropdown > button svg:last-child {
+  width: 15px;
+}
+.menu {
+  position: absolute;
+  z-index: 9;
+  top: calc(100% + 7px);
+  right: 0;
+  padding: 5px;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 32px #18253619;
+  border-radius: 10px;
+  background: white;
+}
+.menu button {
+  justify-content: flex-start;
+  width: 100%;
+  border: none;
+}
+.steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+  margin: 0 0 16px;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  min-width: 0;
+}
+.steps li.active {
+  border-color: #93d0bc;
+  background: #f6fcf9;
+}
+.steps li.completed {
+  border-color: #c5e8db;
+}
+.stepDot {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
+  background: #eff3f7;
+  color: #5b6b80;
+}
+.steps li.active .stepDot {
+  background: var(--green);
+  color: white;
+}
+.steps li.completed .stepDot {
+  background: #dff6ed;
+  color: #036c50;
+}
+.stepDot svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
+}
+.stepText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.stepText strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #203146;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stepText small {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: clamp(300px, 24vw, 340px) minmax(0, 1fr);
+  gap: 20px;
+}
+aside,
+article {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.card {
+  border-radius: 14px;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 2px 5px #1c385307,
+    0 1px 2px #1c385303;
+}
+aside .card {
+  padding: 16px 19px 19px;
+}
+.notice {
+  padding: 8px 14px;
+  background: #ffedf0;
+  color: #b02943;
+  margin-bottom: 12px;
+  border-radius: 9px;
+  gap: 8px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.notice.info {
+  background: #e1f5ee;
+  color: #08654e;
+}
+.notice.caution {
+  background: #fff7e3;
+  border: 1px solid #f4dc9e;
+  color: #8c5206;
+}
+.notice button {
+  border: none;
+  background: none;
+  color: inherit;
+  height: 28px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 8px;
+}
+.notice.caution button:hover:not(:disabled) {
+  background: #fae8bd;
+  color: #6f3f02;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 30;
+  background: #162739;
+  color: white;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 10px 28px #15283938;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  text-align: center;
+}
+footer {
+  font-size: 12px;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px 0;
+}
+footer svg {
+  width: 14px;
+}

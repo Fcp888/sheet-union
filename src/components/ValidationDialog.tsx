@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { Dialog } from './Dialog'
-import type { T } from './main'
-import { ValidationError } from './lib/pattern'
-import { cleanValidations, numeric, type Validation } from './lib/validation'
+import type { T } from '../types'
+import { ValidationError } from '../lib/pattern'
+import { cleanValidations, numeric, type Validation } from '../lib/validation'
 
 function draft(column: string, rules: Validation[]) {
   const rule = rules.find((v) => v.column === column)
@@ -39,7 +39,10 @@ export function ValidationDialog({ columns, initial, apply, close, t }: Props) {
   const next = rules.filter((r) => r.column !== column)
   let error = ''
   try {
-    const values = allowed.split(',').map((s) => s.trim()).filter(Boolean)
+    const values = allowed
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
     if (allowed.trim() && !values.length)
       throw new ValidationError('请填写至少一个允许值。', 'Enter at least one allowed value.')
     const current = cleanValidations([
@@ -133,7 +136,11 @@ export function ValidationDialog({ columns, initial, apply, close, t }: Props) {
             onChange={(e) => edit({ ...fields, pattern: e.target.value })}
           />
         </label>
-        {error && <p role="alert" className="missing">{error}</p>}
+        {error && (
+          <p role="alert" className="missing">
+            {error}
+          </p>
+        )}
         <div className="ruleSummary">
           <small>
             {t(
@@ -142,7 +149,8 @@ export function ValidationDialog({ columns, initial, apply, close, t }: Props) {
             )}
           </small>
           <button disabled={!error && !configured.has(column)} onClick={() => edit(draft(column, []))}>
-            <RotateCcw />{t('清除此列规则', 'Clear column rules')}
+            <RotateCcw />
+            {t('清除此列规则', 'Clear column rules')}
           </button>
         </div>
       </div>

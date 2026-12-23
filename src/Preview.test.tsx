@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { Preview } from './Preview'
+import { Preview } from './components/Preview'
 import { defaults, merge, type Result } from './lib/merger'
 import { markdownSummary } from './lib/summary'
 import { readBook } from './lib/workbook'

@@ -1,0 +1,88 @@
+dialog {
+  color: inherit;
+  max-width: min(480px, 95vw);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 18px 90px #15283933;
+}
+dialog::backdrop {
+  background: #16273955;
+}
+.dialogBody {
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.dialogBody h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.dialogBody h3 {
+  margin: 19px 0 0;
+  font-size: 15px;
+}
+.dialogBody label {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+}
+.dialogBody .primary {
+  width: 100%;
+  margin-top: 18px;
+}
+.choices {
+  max-height: 35vh;
+  overflow: auto;
+}
+.choices label {
+  display: flex;
+  cursor: pointer;
+}
+.choices input {
+  accent-color: var(--green);
+}
+.validation label {
+  font-weight: 500;
+  min-width: 0;
+}
+.validation input,
+.validation select {
+  width: 100%;
+  font-weight: 400;
+}
+.validation .switch {
+  width: 34px;
+}
+.validation .required,
+.ruleSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.validation .required {
+  background: #f5f8fa;
+  padding: 10px 13px;
+  border-radius: 8px;
+}
+.bounds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.bounds label {
+  margin: 0;
+}
+.pattern {
+  font-family: Consolas, monospace;
+}
+.ruleSummary {
+  margin-top: 14px;
+}
+.ruleSummary button {
+  font-size: 13px;
+  height: 32px;
+  padding: 0 8px;
+}

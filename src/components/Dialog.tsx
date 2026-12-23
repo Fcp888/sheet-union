@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Check, X } from 'lucide-react'
-import type { T } from './main'
+import type { T } from '../types'
 
 export function Dialog({
   title,
