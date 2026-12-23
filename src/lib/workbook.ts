@@ -55,13 +55,30 @@ function extract(name: string, ws: XLSX.WorkSheet): Sheet {
   return { name, lines, merges: ws['!merges'] ?? [], unavailable: [...unavailable] }
 }
 
+function decodeDelimited(input: ArrayBuffer): string {
+  const bytes = new Uint8Array(input)
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe)
+    return new TextDecoder('utf-16le').decode(input)
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff)
+    return new TextDecoder('utf-16be').decode(input)
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(input)
+  } catch {
+    try {
+      return new TextDecoder('gb18030', { fatal: true }).decode(input)
+    } catch {
+      throw new Error('Unsupported text encoding (expected UTF-8, UTF-16, or GB18030)')
+    }
+  }
+}
+
 export function readBook(file: string, input: ArrayBuffer): Book {
   const text = /\.(csv|tsv)$/i.test(file)
   // SheetJS can fall back to reading damaged ZIP input as delimited text.
   const signature = new Uint8Array(input, 0, Math.min(input.byteLength, 4))
   if (/\.xlsx$/i.test(file) && !(signature[0] === 0x50 && signature[1] === 0x4b))
     throw new Error('Invalid XLSX container')
-  const wb = XLSX.read(text ? new TextDecoder('utf-8', { fatal: true }).decode(input) : input, {
+  const wb = XLSX.read(text ? decodeDelimited(input) : input, {
     type: text ? 'string' : 'array',
     raw: true,
     cellDates: true,

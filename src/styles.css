@@ -1008,9 +1008,10 @@ dialog::backdrop {
     display: none;
   }
   .dropdown:has(.preset) .menu {
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
+    transform: none;
     right: auto;
+    max-width: calc(100vw - 24px);
   }
   aside {
     display: contents;
