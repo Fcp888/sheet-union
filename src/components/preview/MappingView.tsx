@@ -16,7 +16,7 @@ export function MappingView({ result, options, patch, t, en }: PreviewProps) {
           : String(result.baseline.indexOf(rule.to))
     return (
       <select
-        aria-label={c.from}
+        aria-label={c.occurrence > 1 ? `${c.from} #${c.occurrence}` : c.from}
         value={value}
         onChange={(e) => {
           const choice = e.target.value

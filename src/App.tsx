@@ -226,23 +226,23 @@ export function App() {
   ].filter(Boolean)
 
   return (
-    <>
+    <div
+      className="app"
+      onDragOver={(e) => {
+        e.preventDefault()
+        hover(true)
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) hover(false)
+      }}
+      onDrop={(e) => {
+        e.preventDefault()
+        hover(false)
+        void ingest(dropped(e.dataTransfer))
+      }}
+    >
       <Header en={en} setEn={language} onHelp={() => show('help')} t={t} />
-      <main
-        className="wrap"
-        onDragOver={(e) => {
-          e.preventDefault()
-          hover(true)
-        }}
-        onDragLeave={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node)) hover(false)
-        }}
-        onDrop={(e) => {
-          e.preventDefault()
-          hover(false)
-          void ingest(dropped(e.dataTransfer))
-        }}
-      >
+      <main className="wrap">
         <Toolbar
           t={t}
           busy={busy}
@@ -303,7 +303,15 @@ export function App() {
           <div className="notice" role="alert">
             {warning}
             {!failed && (
-              <button className="icon right" onClick={() => (missingKey ? show('keys') : notice(''))}>
+              <button
+                className="icon right"
+                aria-label={
+                  missingKey
+                    ? t('设置去重主键', 'Configure key columns')
+                    : t('关闭提示', 'Dismiss notice')
+                }
+                onClick={() => (missingKey ? show('keys') : notice(''))}
+              >
                 {missingKey ? <Settings2 /> : <X />}
               </button>
             )}
@@ -315,7 +323,7 @@ export function App() {
               '正在体验 5 个示例文件。导入自己的文件将替换示例。',
               'Exploring 5 demo files. Importing your files replaces the demo.',
             )}
-            <button className="right" onClick={clear}>
+            <button className="right" disabled={!!busy} onClick={clear}>
               {t('退出示例', 'Exit demo')}
             </button>
           </div>
@@ -475,6 +483,6 @@ export function App() {
         />
       )}
       {modal === 'help' && <GuideDialog close={() => show('')} t={t} />}
-    </>
+    </div>
   )
 }

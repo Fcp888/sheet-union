@@ -56,6 +56,7 @@ export function RulesPanel({
         {t('合并规则', 'Merge rules')}
         <button
           className="icon right"
+          aria-label={t('重置合并规则', 'Reset merge rules')}
           title={t('重置合并规则', 'Reset merge rules')}
           onClick={() => patch({ ...defaults, preset: options.preset })}
         >
@@ -80,6 +81,7 @@ export function RulesPanel({
           type="button"
           className="modeBtn"
           aria-pressed={dedupeFirstActive}
+          disabled={!result.columns.length}
           onClick={applyDedupeMode}
         >
           <strong>{t('按唯一列去重合并', 'Deduplicate by unique column')}</strong>

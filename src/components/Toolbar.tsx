@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from 'react'
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import {
   ChevronDown,
   Download,
@@ -30,11 +30,25 @@ function Dropdown({
   busy: string
   children: ReactNode
 }) {
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (menu !== id) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenu('')
+        triggerRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [menu, id, setMenu])
   return (
     <div className="dropdown">
       <button
+        ref={triggerRef}
         className={id}
         disabled={disabled || !!busy}
+        aria-haspopup="menu"
         aria-expanded={menu === id}
         onClick={(e) => {
           e.stopPropagation()
@@ -44,7 +58,11 @@ function Dropdown({
         {title}
         <ChevronDown />
       </button>
-      {menu === id && <div className="menu">{children}</div>}
+      {menu === id && (
+        <div className="menu" role="menu">
+          {children}
+        </div>
+      )}
     </div>
   )
 }

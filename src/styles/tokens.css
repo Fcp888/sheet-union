@@ -10,7 +10,7 @@
   color: #19273a;
   background: #f5f7fa;
   --line: #e1e7ec;
-  --muted: #68778d;
+  --muted: #59687d;
   --green: #008462;
   --wash: #edf9f5;
   --edge: #d7dfe6;
@@ -148,7 +148,7 @@ small {
   font-size: 13px;
 }
 input::placeholder {
-  color: #94a1b3;
+  color: #68778d;
 }
 .ellipsis {
   display: block;
@@ -176,7 +176,7 @@ input::placeholder {
 }
 .pill.amber {
   background: #fff5dd;
-  color: #a46404;
+  color: #8f5600;
 }
 .pill.warn {
   background: #ffedf1;
@@ -194,4 +194,14 @@ input::placeholder {
 .pill.muted {
   background: #eff3f7;
   color: #5b6b80;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

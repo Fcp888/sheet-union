@@ -87,6 +87,8 @@ export function Preview(props: PreviewProps) {
         ))}
         <button
           className="icon right"
+          aria-label={t('切换全屏', 'Toggle full screen')}
+          aria-pressed={full}
           title={t('切换全屏', 'Toggle full screen')}
           onClick={() => expand(!full)}
         >

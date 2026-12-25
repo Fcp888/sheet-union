@@ -41,15 +41,21 @@
   color: #00926b;
   background: #e4f8ef;
 }
-.orange,
-.mapping .extra {
+.orange {
   color: #b8730c;
   background: #fff6df;
 }
-.red,
+.mapping .extra {
+  color: #8f5600;
+  background: #fff6df;
+}
+.red {
+  color: #d35265;
+  background: #ffedf1;
+}
 .tabs small,
 .mapping .duplicateHeader {
-  color: #d35265;
+  color: #a41e36;
   background: #ffedf1;
 }
 .preview {
@@ -185,7 +191,7 @@ td:first-child {
   text-align: center;
   width: 48px;
   background: #f7f9fb;
-  color: #8593a5;
+  color: #5b6b80;
   position: sticky;
   left: 0;
 }

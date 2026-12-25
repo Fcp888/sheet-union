@@ -18,6 +18,7 @@ export function Dialog({
   disabled?: boolean
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const backdropDown = useRef(false)
   useEffect(() => {
     dialog.current?.showModal()
   }, [])
@@ -26,8 +27,15 @@ export function Dialog({
       ref={dialog}
       aria-label={title}
       onCancel={close}
+      onClose={() => {
+        backdropDown.current = false
+      }}
+      onPointerDown={(e) => {
+        backdropDown.current = e.target === e.currentTarget
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) close()
+        if (backdropDown.current && e.target === e.currentTarget) close()
+        backdropDown.current = false
       }}
     >
       <div className="dialogBody">
